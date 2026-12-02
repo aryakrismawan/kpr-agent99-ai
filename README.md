@@ -22,7 +22,8 @@ dashboard.
 
 Docs: [Architecture](docs/ARCHITECTURE.md) · [Provider comparison](docs/PROVIDER_COMPARISON.md) ·
 [API contract](docs/API_CONTRACT.md) · [Implementation plan](docs/IMPLEMENTATION_PLAN.md) ·
-[Final report](docs/FINAL_REPORT.md)
+[Final report](docs/FINAL_REPORT.md) ·
+[Free demo deploy: Cloudflare + Render (ID)](docs/DEPLOY_DEMO.md)
 
 ---
 

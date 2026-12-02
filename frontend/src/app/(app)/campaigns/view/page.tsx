@@ -2,8 +2,8 @@
 
 import { ArrowLeft, Pause, Pencil, Play, Square, UserPlus, Zap } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 
 import { CampaignForm, campaignDefaults, type CampaignInput } from "@/components/CampaignForm";
 import {
@@ -34,6 +34,7 @@ import { DAY_NAMES, fmtDateTime, humanize } from "@/lib/format";
 import { useAction, useApi } from "@/lib/hooks";
 import { useSettings } from "@/lib/settings";
 import type { Campaign, CampaignLeadRow, Page } from "@/lib/types";
+import { leadHref } from "@/lib/routes";
 
 const CL_STATUSES = ["PENDING", "IN_PROGRESS", "RETRY_SCHEDULED", "CALLBACK_SCHEDULED", "DONE", "EXCLUDED"];
 
@@ -45,15 +46,30 @@ interface SimResult {
 }
 
 export default function CampaignDetailPage() {
-  const { id } = useParams<{ id: string }>();
+  return (
+    <Suspense fallback={<Spinner />}>
+      <CampaignDetailView />
+    </Suspense>
+  );
+}
+
+function CampaignDetailView() {
+  const id = useSearchParams().get("id") ?? "";
   const { can } = useAuth();
   const manager = can(...MANAGERS);
-  const { data: c, error, loading, reload } = useApi(() => api.get<Campaign>(`/campaigns/${id}`), [id], { pollMs: 5000 });
+  const { data: c, error, loading, reload } = useApi(
+    () => (id ? api.get<Campaign>(`/campaigns/${id}`) : Promise.reject(new Error("Campaign not found"))),
+    [id],
+    { pollMs: 5000 },
+  );
   const { data: settings } = useSettings();
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const leads = useApi(
-    () => api.get<Page<CampaignLeadRow>>(`/campaigns/${id}/leads`, { status, page, page_size: 20 }),
+    () =>
+      id
+        ? api.get<Page<CampaignLeadRow>>(`/campaigns/${id}/leads`, { status, page, page_size: 20 })
+        : Promise.reject(new Error("Campaign not found")),
     [id, status, page],
   );
   const action = useAction();
@@ -251,7 +267,7 @@ export default function CampaignDetailPage() {
                 {leads.data?.items.map((r) => (
                   <tr key={r.id}>
                     <Td>
-                      <Link href={`/leads/${r.lead.id}`} className="font-medium text-brand-700 hover:underline">
+                      <Link href={leadHref(r.lead.id)} className="font-medium text-brand-700 hover:underline">
                         {r.lead.full_name}
                       </Link>
                     </Td>

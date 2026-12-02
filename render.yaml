@@ -1,0 +1,45 @@
+# Render Blueprint: backend API for the free demo (mock mode, no real calls).
+# Render dashboard -> New -> Blueprint -> pick this repo. See docs/DEPLOY_DEMO.md.
+#
+# Demo setup: single container, SQLite + in-process scheduler (no Postgres/Redis needed).
+# The free plan sleeps after ~15 min idle and its disk is not persistent: demo data is re-seeded
+# on every start. For data that survives restarts, add DATABASE_URL (e.g. Neon Postgres) later.
+services:
+  - type: web
+    name: kpr-agent99-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: APP_ENV
+        value: production          # enables the safety checks; /docs is disabled
+      - key: APP_MODE
+        value: demo                # demo data + simulation enabled
+      - key: TASK_BACKEND
+        value: inprocess
+      - key: VOICE_PROVIDER
+        value: mock
+      - key: ALLOW_REAL_CALLS
+        value: "false"
+      - key: SEED_ON_START
+        value: "true"
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MOCK_WEBHOOK_SECRET
+        generateValue: true
+      - key: SEED_ADMIN_EMAIL
+        value: admin@kpr.local
+      - key: SEED_ADMIN_PASSWORD   # you type it in the dashboard; 12+ characters
+        sync: false
+      - key: CORS_ORIGINS          # the Cloudflare dashboard URL, e.g. https://kpr-agent99-dashboard.<you>.workers.dev
+        sync: false

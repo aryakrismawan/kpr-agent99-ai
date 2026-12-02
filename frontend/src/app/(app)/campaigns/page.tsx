@@ -13,6 +13,7 @@ import { DAY_NAMES, humanize } from "@/lib/format";
 import { useAction, useApi } from "@/lib/hooks";
 import { useSettings } from "@/lib/settings";
 import type { Campaign } from "@/lib/types";
+import { campaignHref } from "@/lib/routes";
 
 export default function CampaignsPage() {
   const { can } = useAuth();
@@ -27,7 +28,7 @@ export default function CampaignsPage() {
     const ok = await create.run(async () => {
       id = (await api.post<Campaign>("/campaigns", { ...v, description: v.description || null })).id;
     });
-    if (ok) router.push(`/campaigns/${id}`);
+    if (ok) router.push(campaignHref(id));
   }
 
   return (
@@ -53,7 +54,7 @@ export default function CampaignsPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {data?.map((c) => (
-            <Link key={c.id} href={`/campaigns/${c.id}`} className="block rounded-xl focus-visible:outline-2">
+            <Link key={c.id} href={campaignHref(c.id)} className="block rounded-xl focus-visible:outline-2">
               <Card className="h-full p-4 transition-shadow hover:shadow-md">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="font-semibold text-ink">{c.campaign_name}</h2>

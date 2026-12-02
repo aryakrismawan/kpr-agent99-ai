@@ -9,6 +9,7 @@ import { MANAGERS, useAuth } from "@/lib/auth";
 import { fmtDateTime, fmtDuration, fmtIDR, fmtUSD, humanize } from "@/lib/format";
 import { useAction, useApi } from "@/lib/hooks";
 import type { CallDetail } from "@/lib/types";
+import { leadHref } from "@/lib/routes";
 
 import { Button, CategoryBadge, ErrorBanner, Modal, OutcomeBadge, Spinner, StatusBadge } from "./ui";
 
@@ -85,7 +86,7 @@ export function CallDetailModal({ callId, onClose, onChanged }: { callId: number
             </div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
               <Info label="Lead">
-                <Link href={`/leads/${data.lead_id}`} className="text-brand-700 hover:underline">
+                <Link href={leadHref(data.lead_id)} className="text-brand-700 hover:underline">
                   {data.lead_name}
                 </Link>
               </Info>
