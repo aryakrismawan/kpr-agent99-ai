@@ -1,0 +1,19 @@
+# Test configuration: runs both suites in containers (mock mode, no network calls, no real dialing).
+#   docker compose -f docker-compose.test.yml run --rm backend-tests
+#   docker compose -f docker-compose.test.yml run --rm frontend-tests
+name: kpr-agent99-test
+
+services:
+  backend-tests:
+    build:
+      context: ./backend
+      target: test
+    environment:
+      APP_ENV: testing
+      VOICE_PROVIDER: mock
+      ALLOW_REAL_CALLS: "false"
+
+  frontend-tests:
+    build:
+      context: ./frontend
+      target: test
