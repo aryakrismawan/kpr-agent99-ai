@@ -27,6 +27,7 @@ import { fmtDateTime, fmtIDR, humanize } from "@/lib/format";
 import { useAction, useApi, useDebounced } from "@/lib/hooks";
 import { useAgents } from "@/lib/settings";
 import type { Lead, Page } from "@/lib/types";
+import { leadHref } from "@/lib/routes";
 
 const FOLLOW_UP = ["NEW", "ASSIGNED", "CONTACTED", "CONSULTATION_SCHEDULED", "CONSULTATION_DONE", "CONVERTED", "LOST"];
 const PAGE_SIZE = 20;
@@ -114,7 +115,7 @@ export default function QualifiedLeadsPage() {
                   {data.items.map((l) => (
                     <tr key={l.id}>
                       <Td>
-                        <Link href={`/leads/${l.id}`} className="font-medium text-brand-700 hover:underline">
+                        <Link href={leadHref(l.id)} className="font-medium text-brand-700 hover:underline">
                           {l.full_name}
                         </Link>
                         <p className="tabular text-xs text-ink-2">{l.phone_number ?? l.phone_masked}</p>

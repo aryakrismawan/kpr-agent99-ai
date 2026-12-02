@@ -29,6 +29,7 @@ import { MANAGERS, useAuth } from "@/lib/auth";
 import { fmtDateTime, fmtIDR, humanize } from "@/lib/format";
 import { useAction, useApi, useDebounced } from "@/lib/hooks";
 import type { Lead, Page } from "@/lib/types";
+import { leadHref } from "@/lib/routes";
 
 const PAGE_SIZE = 20;
 const CATEGORIES = ["HOT", "WARM", "COLD", "UNSCORED"];
@@ -213,7 +214,7 @@ function LeadTable({ leads }: { leads: Lead[] }) {
         {leads.map((l) => (
           <tr key={l.id} className="hover:bg-slate-50">
             <Td>
-              <Link href={`/leads/${l.id}`} className="font-medium text-brand-700 hover:underline">
+              <Link href={leadHref(l.id)} className="font-medium text-brand-700 hover:underline">
                 {l.full_name}
               </Link>
               <p className="text-xs text-ink-2">{l.language_preference === "auto" ? "Auto language" : l.language_preference.toUpperCase()}</p>

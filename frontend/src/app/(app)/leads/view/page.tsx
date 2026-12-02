@@ -2,8 +2,8 @@
 
 import { ArrowLeft, Ban, CalendarPlus, PhoneOutgoing, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent, type ReactNode } from "react";
 
 import { CallDetailModal } from "@/components/CallDetail";
 import { ScheduleConsultationForm } from "@/components/ScheduleConsultation";
@@ -38,9 +38,20 @@ import type { LeadDetail } from "@/lib/types";
 const FOLLOW_UP = ["NEW", "ASSIGNED", "CONTACTED", "CONSULTATION_SCHEDULED", "CONSULTATION_DONE", "CONVERTED", "LOST"];
 
 export default function LeadDetailPage() {
-  const { id } = useParams<{ id: string }>();
+  return (
+    <Suspense fallback={<Spinner />}>
+      <LeadDetailView />
+    </Suspense>
+  );
+}
+
+function LeadDetailView() {
+  const id = useSearchParams().get("id") ?? "";
   const { can } = useAuth();
-  const { data: lead, error, loading, reload } = useApi(() => api.get<LeadDetail>(`/leads/${id}`), [id]);
+  const { data: lead, error, loading, reload } = useApi(
+    () => (id ? api.get<LeadDetail>(`/leads/${id}`) : Promise.reject(new Error("Lead not found"))),
+    [id],
+  );
   const { data: settings } = useSettings();
   const action = useAction();
   const [callId, setCallId] = useState<number | null>(null);

@@ -17,6 +17,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: h.push, replace: h.push, back: vi.fn() }),
   usePathname: () => h.pathname,
   useParams: () => h.params,
+  useSearchParams: () => new URLSearchParams(h.params),
 }));
 
 vi.mock("@/lib/auth", async (orig) => ({
@@ -35,9 +36,9 @@ vi.mock("@/lib/api", async (orig) => ({
   api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), del: vi.fn(), upload: vi.fn(), download: vi.fn() },
 }));
 
-import CampaignDetailPage from "@/app/(app)/campaigns/[id]/page";
+import CampaignDetailPage from "@/app/(app)/campaigns/view/page";
 import CallsPage from "@/app/(app)/calls/page";
-import LeadDetailPage from "@/app/(app)/leads/[id]/page";
+import LeadDetailPage from "@/app/(app)/leads/view/page";
 import LeadsPage from "@/app/(app)/leads/page";
 import OverviewPage from "@/app/(app)/overview/page";
 import { AppShell } from "@/components/AppShell";
@@ -214,7 +215,7 @@ describe("Overview dashboard", () => {
     for (const t of ["Daily call volume", "Connection success rate", "Qualification funnel", "Customer interest", "Call outcomes"]) {
       expect(screen.getByText(t)).toBeInTheDocument();
     }
-    expect(screen.getByRole("link", { name: "Jabodetabek Pilot" })).toHaveAttribute("href", "/campaigns/1");
+    expect(screen.getByRole("link", { name: "Jabodetabek Pilot" })).toHaveAttribute("href", "/campaigns/view?id=1");
   });
 
   it("every chart offers an accessible table view", async () => {
@@ -242,7 +243,7 @@ describe("Leads page", () => {
 
   it("lists leads with eligibility and score badges", async () => {
     render(<LeadsPage />);
-    expect(await screen.findByRole("link", { name: "Budi Santoso" })).toHaveAttribute("href", "/leads/1");
+    expect(await screen.findByRole("link", { name: "Budi Santoso" })).toHaveAttribute("href", "/leads/view?id=1");
     expect(screen.getAllByText("Eligible").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Rp 6.500.000")).toHaveLength(2);
   });
@@ -456,7 +457,7 @@ describe("Responsive app shell", () => {
   });
 
   it("marks the current page and shows the mock-mode badge", async () => {
-    h.pathname = "/leads/5";
+    h.pathname = "/leads/view";
     render(
       <AppShell>
         <p>content</p>

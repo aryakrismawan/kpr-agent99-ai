@@ -1,0 +1,12 @@
+// Cloudflare Workers (static assets) config for the dashboard.
+// Build: npm run build:static   Deploy: npx wrangler deploy
+// NEXT_PUBLIC_API_URL must be set at BUILD time (it is inlined into the bundle).
+{
+  "name": "kpr-agent99-dashboard",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

@@ -9,6 +9,7 @@ import { api } from "@/lib/api";
 import { fmtDuration, fmtPct, fmtUSD } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { DailyPoint, Overview } from "@/lib/types";
+import { campaignHref } from "@/lib/routes";
 
 interface CampaignSummary {
   campaign_id: number;
@@ -126,7 +127,7 @@ function OverviewBody({ d }: { d: Bundle }) {
               {d.campaigns.map((c) => (
                 <tr key={c.campaign_id}>
                   <Td>
-                    <Link href={`/campaigns/${c.campaign_id}`} className="font-medium text-brand-700 hover:underline">
+                    <Link href={campaignHref(c.campaign_id)} className="font-medium text-brand-700 hover:underline">
                       {c.campaign_name}
                     </Link>
                   </Td>
