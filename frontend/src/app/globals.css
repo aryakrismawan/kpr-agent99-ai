@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-brand-50: #eef5fe;
+  --color-brand-100: #cce3fd;
+  --color-brand-500: #2370cd;
+  --color-brand-600: #1b64be;
+  --color-brand-700: #1757ac;
+  --color-brand-900: #0e3d7e;
+  --color-ink: #191919;
+  --color-ink-2: #666666;
+  --color-plane: #f7f8fa;
+  --color-line: #e7e7e7;
+
+  /* data-viz roles (dataviz reference palette, light mode) */
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-grid: #e7e7e7;
+  --color-axis: #c2c2c2;
+}
+
+html,
+body {
+  background: var(--color-plane);
+  color: var(--color-ink);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}

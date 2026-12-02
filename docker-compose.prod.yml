@@ -1,0 +1,47 @@
+# Production overrides. Use together with the base file:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Required variables fail fast. Put TLS + a reverse proxy (nginx, Caddy, a cloud load balancer)
+# in front of backend:8000 and frontend:3000; voice-provider webhooks need a public HTTPS URL.
+services:
+  postgres:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    restart: always
+
+  redis:
+    ports: !reset []
+    restart: always
+
+  backend:
+    environment: &prod-env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-kpr}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-kpr}
+      APP_ENV: production
+      APP_MODE: ${APP_MODE:-live}
+      SEED_ON_START: ${SEED_ON_START:-false}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ random characters)}
+      MOCK_WEBHOOK_SECRET: ${MOCK_WEBHOOK_SECRET:?set MOCK_WEBHOOK_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS:?set CORS_ORIGINS to the dashboard origin}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL (public HTTPS URL of the API)}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-*}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports: !override
+      - "127.0.0.1:8000:8000"
+    restart: always
+
+  worker:
+    environment: *prod-env
+    restart: always
+
+  beat:
+    environment: *prod-env
+    restart: always
+
+  frontend:
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?set NEXT_PUBLIC_API_URL (public API URL ending in /api/v1)}
+    ports: !override
+      - "127.0.0.1:3000:3000"
+    restart: always
